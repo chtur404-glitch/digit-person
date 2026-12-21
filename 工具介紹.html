@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>digit_person · 角色模擬平台 — 工具介紹</title>
+<style>
+  :root{
+    --ink:#1f2937; --muted:#6b7280; --faint:#9ca3af;
+    --line:#e5e7eb; --card:#ffffff; --bg:#f7f7fb;
+    --indigo:#6366f1; --violet:#8b5cf6; --pink:#ec4899;
+    --teal:#14b8a6; --amber:#f59e0b; --sky:#0ea5e9; --green:#22c55e; --red:#ef4444;
+    --grad:linear-gradient(120deg,#6366f1,#8b5cf6 55%,#ec4899);
+    --radius:18px;
+    --shadow:0 1px 2px rgba(16,24,40,.06),0 8px 24px rgba(16,24,40,.08);
+    --shadow-lg:0 12px 40px rgba(79,70,229,.18);
+    --font:-apple-system,"Segoe UI","Microsoft JhengHei","PingFang TC","Noto Sans TC","Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:var(--font);color:var(--ink);background:var(--bg);line-height:1.7;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+  section{padding:72px 0}
+  h1,h2,h3{line-height:1.25;letter-spacing:-.01em}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--indigo);background:#eef2ff;border:1px solid #e0e7ff;
+    padding:6px 14px;border-radius:999px}
+  .sec-title{font-size:34px;font-weight:800;margin:14px 0 10px}
+  .sec-sub{color:var(--muted);font-size:17px;max-width:640px}
+  .center{text-align:center}.center .sec-sub{margin:0 auto}
+
+  /* ---------- HERO ---------- */
+  .hero{position:relative;overflow:hidden;color:#fff;
+    background:radial-gradient(1200px 600px at 80% -10%,rgba(236,72,153,.35),transparent 60%),
+               radial-gradient(900px 500px at 10% 110%,rgba(20,184,166,.30),transparent 55%),
+               linear-gradient(135deg,#312e81,#4f46e5 45%,#7c3aed)}
+  .hero .wrap{position:relative;z-index:2;padding-top:88px;padding-bottom:96px}
+  .hero .badge{display:inline-flex;gap:8px;align-items:center;background:rgba(255,255,255,.14);
+    border:1px solid rgba(255,255,255,.25);padding:7px 16px;border-radius:999px;font-size:14px;font-weight:600;backdrop-filter:blur(6px)}
+  .hero h1{font-size:52px;font-weight:850;margin:22px 0 16px;max-width:760px}
+  .hero h1 .hl{background:linear-gradient(90deg,#fde68a,#fca5a5,#f9a8d4);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p.lead{font-size:19px;color:rgba(255,255,255,.88);max-width:640px}
+  .hero .cta{display:flex;gap:14px;margin-top:34px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:13px 24px;border-radius:12px;font-size:16px;
+    font-weight:700;text-decoration:none;transition:.2s;cursor:pointer;border:none}
+  .btn-light{background:#fff;color:#4f46e5}
+  .btn-light:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  .btn-ghost{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.35)}
+  .btn-ghost:hover{background:rgba(255,255,255,.2)}
+  .hero-stats{display:flex;gap:36px;margin-top:48px;flex-wrap:wrap}
+  .hero-stat .num{font-size:30px;font-weight:800}
+  .hero-stat .lbl{font-size:14px;color:rgba(255,255,255,.75)}
+  /* floating chat bubbles */
+  .float-bubble{position:absolute;border-radius:16px;padding:10px 16px;font-size:14px;font-weight:600;
+    background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(4px);
+    color:#fff;animation:floaty 7s ease-in-out infinite;z-index:1}
+  @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+
+  /* ---------- CONCEPT ---------- */
+  .concept-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:22px;margin-top:40px}
+  .concept{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:28px;
+    box-shadow:var(--shadow);position:relative;overflow:hidden;transition:.25s}
+  .concept:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+  .concept .ico{width:54px;height:54px;border-radius:14px;display:flex;align-items:center;justify-content:center;
+    font-size:26px;margin-bottom:16px}
+  .concept h3{font-size:21px;margin-bottom:8px}
+  .concept .tag{font-size:12px;font-weight:700;letter-spacing:.05em;padding:3px 10px;border-radius:999px;margin-left:8px;vertical-align:middle}
+  .concept p{color:var(--muted);font-size:15px}
+  .concept .eq{margin-top:14px;font-size:14px;font-weight:600;color:var(--ink);background:var(--bg);
+    border:1px dashed var(--line);border-radius:10px;padding:10px 14px}
+  .c-rag .ico{background:#eef2ff}.c-rag .tag{background:#eef2ff;color:var(--indigo)}
+  .c-lora .ico{background:#fdf2f8}.c-lora .tag{background:#fdf2f8;color:var(--pink)}
+  .c-tone .ico{background:#f0fdfa}.c-tone .tag{background:#f0fdfa;color:var(--teal)}
+  .c-news .ico{background:#fffbeb}.c-news .tag{background:#fffbeb;color:var(--amber)}
+
+  /* ---------- WORKFLOW ---------- */
+  .flow{margin-top:44px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px;counter-reset:step}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;
+    box-shadow:var(--shadow);position:relative;transition:.25s}
+  .step:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+  .step .n{position:absolute;top:-14px;left:22px;width:34px;height:34px;border-radius:50%;background:var(--grad);
+    color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:15px;box-shadow:0 6px 16px rgba(99,102,241,.4)}
+  .step .ico{font-size:28px;margin:10px 0 12px}
+  .step h3{font-size:17px;margin-bottom:6px}
+  .step p{font-size:14px;color:var(--muted)}
+  .step .where{display:inline-block;margin-top:12px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:8px}
+  .w-ui{background:#eef2ff;color:var(--indigo)} .w-colab{background:#fff7ed;color:#c2410c} .w-chat{background:#f0fdf4;color:#15803d}
+  .flow-note{margin-top:26px;text-align:center;color:var(--muted);font-size:15px}
+  .flow-note b{color:var(--ink)}
+
+  /* ---------- FEATURES ---------- */
+  .feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:40px}
+  .feat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px;box-shadow:var(--shadow);transition:.25s}
+  .feat:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+  .feat .ico{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:14px}
+  .feat h3{font-size:18px;margin-bottom:6px}
+  .feat p{font-size:14px;color:var(--muted)}
+  .feat ul{margin:12px 0 0;padding-left:0;list-style:none}
+  .feat li{font-size:13.5px;color:var(--muted);padding:3px 0 3px 22px;position:relative}
+  .feat li::before{content:"✓";position:absolute;left:0;color:var(--green);font-weight:800}
+  .f-chat .ico{background:#eef2ff}.f-role .ico{background:#fdf2f8}.f-data .ico{background:#f0fdfa}
+  .f-train .ico{background:#fff7ed}.f-tone .ico{background:#fef2f2}.f-more .ico{background:#f0f9ff}
+
+  /* ---------- CHAT MOCKUP ---------- */
+  .mock-wrap{margin-top:44px;display:grid;grid-template-columns:1.1fr .9fr;gap:34px;align-items:start}
+  .mock{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow-lg);overflow:hidden}
+  .mock-bar{display:flex;align-items:center;gap:8px;padding:12px 16px;background:#f9fafb;border-bottom:1px solid var(--line)}
+  .dot{width:11px;height:11px;border-radius:50%}
+  .mock-bar .url{margin-left:10px;font-size:12px;color:var(--faint);background:#fff;border:1px solid var(--line);
+    border-radius:8px;padding:3px 12px;flex:1}
+  .mock-body{padding:18px}
+  .char-card{display:flex;gap:12px;align-items:flex-start;background:#f9fafb;border:1px solid var(--line);
+    border-radius:14px;padding:14px}
+  .char-card .av{width:42px;height:42px;min-width:42px;border-radius:50%;background:#ef4444;color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700}
+  .char-card .nm{font-weight:800;font-size:15px}
+  .char-card .meta{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .msg{display:flex;margin:14px 0}
+  .msg .bubble{max-width:80%;padding:11px 15px;border-radius:16px;font-size:14px;line-height:1.6}
+  .msg.user{justify-content:flex-end}
+  .msg.user .bubble{background:var(--indigo);color:#fff;border-bottom-right-radius:5px}
+  .msg.bot .bubble{background:#f3f4f6;color:var(--ink);border-bottom-left-radius:5px}
+  .rag-src{margin-top:6px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:12.5px}
+  .rag-src .hd{font-weight:700;color:var(--indigo);display:flex;align-items:center;gap:6px}
+  .rag-src .item{margin-top:6px;color:var(--muted)}
+  .rag-src .item b{color:var(--ink)}
+  .score{display:inline-block;background:#eef2ff;color:var(--indigo);font-weight:700;border-radius:6px;padding:1px 7px;font-size:11px}
+  .mock-input{display:flex;gap:10px;margin-top:16px;align-items:center}
+  .mock-input .field{flex:1;background:#f9fafb;border:1px solid var(--line);border-radius:12px;padding:11px 14px;
+    font-size:14px;color:var(--faint)}
+  .mock-input .send{background:var(--grad);color:#fff;border-radius:12px;padding:11px 18px;font-weight:700;font-size:14px}
+  .mock-side h3{font-size:20px;margin-bottom:12px}
+  .mock-side p{color:var(--muted);font-size:15px;margin-bottom:14px}
+  .mock-side .point{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .mock-side .point .pi{font-size:20px}
+  .mock-side .point b{display:block;font-size:14.5px}
+  .mock-side .point span{font-size:13px;color:var(--muted)}
+
+  /* ---------- TONE ---------- */
+  .tone-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:40px}
+  .tone{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);transition:.25s}
+  .tone:hover{transform:translateY(-3px)}
+  .tone .quote{font-size:16px;font-weight:600;margin-bottom:12px}
+  .tone .lab{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px}
+  .tone .desc{font-size:13px;color:var(--muted);margin-top:10px}
+  .t-warm .lab{background:#fdf2f8;color:var(--pink)} .t-warm{border-top:3px solid var(--pink)}
+  .t-neutral .lab{background:#f3f4f6;color:#4b5563} .t-neutral{border-top:3px solid #9ca3af}
+  .t-cold .lab{background:#f0f9ff;color:var(--sky)} .t-cold{border-top:3px solid var(--sky)}
+  .t-angry .lab{background:#fef2f2;color:var(--red)} .t-angry{border-top:3px solid var(--red)}
+
+  /* ---------- QUICKSTART ---------- */
+  .qs{background:#0f172a;border-radius:20px;padding:34px;margin-top:40px;color:#e2e8f0;box-shadow:var(--shadow-lg)}
+  .qs h3{color:#fff;font-size:20px;margin-bottom:6px}
+  .qs .sub{color:#94a3b8;font-size:14px;margin-bottom:22px}
+  .code{background:#020617;border:1px solid #1e293b;border-radius:12px;padding:16px 18px;margin:12px 0;
+    font-family:"JetBrains Mono","Cascadia Code",Consolas,monospace;font-size:13.5px;overflow-x:auto}
+  .code .c{color:#64748b}.code .g{color:#4ade80}.code .p{color:#818cf8}.code .y{color:#fbbf24}
+  .qs .steprow{display:flex;gap:14px;align-items:flex-start;margin:16px 0}
+  .qs .steprow .sn{background:#1e293b;color:#818cf8;font-weight:800;border-radius:8px;min-width:30px;height:30px;
+    display:flex;align-items:center;justify-content:center;font-size:14px}
+  .qs .steprow .st{font-size:14.5px}
+  .qs .steprow .st b{color:#fff}
+
+  /* ---------- TECH ---------- */
+  .tech-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:40px}
+  .tech{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;text-align:center;box-shadow:var(--shadow);transition:.25s}
+  .tech:hover{transform:translateY(-3px)}
+  .tech .ti{font-size:30px}
+  .tech .tn{font-weight:700;font-size:14.5px;margin-top:8px}
+  .tech .td{font-size:12.5px;color:var(--muted);margin-top:2px}
+
+  /* ---------- FOOTER ---------- */
+  footer{background:#111827;color:#9ca3af;padding:44px 0;margin-top:20px}
+  footer .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px}
+  footer .brand{color:#fff;font-weight:800;font-size:18px}
+  footer a{color:#a5b4fc;text-decoration:none}
+  footer .links{display:flex;gap:22px;font-size:14px;flex-wrap:wrap}
+
+  /* ---------- SCREENSHOT GALLERY ---------- */
+  .shot-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;margin-top:40px}
+  .shot{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--shadow);transition:.25s}
+  .shot:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+  .shot .bar{display:flex;align-items:center;gap:7px;padding:10px 14px;background:#111827;border-bottom:1px solid #1f2937}
+  .shot .bar .d{width:10px;height:10px;border-radius:50%}
+  .shot .bar .u{margin-left:8px;font-size:11.5px;color:#9ca3af;background:#1f2937;border-radius:6px;padding:2px 10px;flex:1}
+  .shot img{display:block;width:100%;height:auto}
+  .shot .cap{padding:12px 16px;font-size:13.5px;color:var(--muted)}
+  .shot .cap b{color:var(--ink)}
+  .shot.wide{grid-column:1/-1}
+
+  /* ---------- TIPS ---------- */
+  .tips-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;margin-top:40px}
+  .tip{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--indigo);border-radius:12px;padding:20px;box-shadow:var(--shadow)}
+  .tip h4{font-size:15.5px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+  .tip ul{list-style:none}
+  .tip li{font-size:13.5px;color:var(--muted);padding:4px 0 4px 20px;position:relative}
+  .tip li::before{content:"→";position:absolute;left:0;color:var(--indigo);font-weight:700}
+  .tip li b{color:var(--ink)}
+  .tip.t-pink{border-left-color:var(--pink)} .tip.t-pink li::before{color:var(--pink)}
+  .tip.t-teal{border-left-color:var(--teal)} .tip.t-teal li::before{color:var(--teal)}
+  .tip.t-amber{border-left-color:var(--amber)} .tip.t-amber li::before{color:var(--amber)}
+
+  @media(max-width:860px){
+    .concept-grid,.tone-grid,.mock-wrap{grid-template-columns:1fr}
+    .flow,.feat-grid{grid-template-columns:repeat(2,1fr)}
+    .tech-grid{grid-template-columns:repeat(2,1fr)}
+    .shot-grid,.tips-grid{grid-template-columns:1fr}
+    .hero h1{font-size:38px}
+    .float-bubble{display:none}
+  }
+  @media(max-width:560px){
+    .flow,.feat-grid,.tech-grid{grid-template-columns:1fr}
+    .hero h1{font-size:32px}
+    section{padding:52px 0}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ HERO ============ -->
+<header class="hero">
+  <div class="float-bubble" style="top:120px;right:8%;animation-delay:0s">「你吃飯了嗎~?」🍚</div>
+  <div class="float-bubble" style="top:250px;right:20%;animation-delay:1.5s">RAG 記憶 🧠</div>
+  <div class="float-bubble" style="top:80px;right:30%;animation-delay:3s">LoRA 靈魂 ✨</div>
+  <div class="wrap">
+    <span class="badge">🎭 AI 角色建立平台 · digit_person</span>
+    <h1>打造專屬於你的<br><span class="hl">AI 角色</span></h1>
+    <p class="lead">上傳那個人的設定、文章和聊天紀錄，讓 AI 學會他的語氣、態度與記憶。
+      <b>RAG 負責「記得」，LoRA 負責「像」</b>，再配合語氣分析，重現真實的對話風格。</p>
+    <div class="cta">
+      <a class="btn btn-light" href="#flow">看使用流程 →</a>
+      <a class="btn btn-ghost" href="#quickstart">快速開始</a>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="num">5</div><div class="lbl">功能分頁</div></div>
+      <div class="hero-stat"><div class="num">RAG + LoRA</div><div class="lbl">記憶 × 靈魂</div></div>
+      <div class="hero-stat"><div class="num">4 種</div><div class="lbl">語氣辨識</div></div>
+      <div class="hero-stat"><div class="num">GPT 風格</div><div class="lbl">聊天介面</div></div>
+    </div>
+  </div>
+</header>
+
+<!-- ============ 核心概念 ============ -->
+<section id="concept">
+  <div class="wrap">
+    <div class="center">
+      <span class="eyebrow">核心概念</span>
+      <h2 class="sec-title">記憶與靈魂，分開調校</h2>
+      <p class="sec-sub">為什麼不是單一模型？因為「記住內容」和「學會語氣」是兩件不同的事，拆開才能各自最佳化。</p>
+    </div>
+    <div class="concept-grid">
+      <div class="concept c-rag">
+        <div class="ico">🧠</div>
+        <h3>RAG <span class="tag">記憶</span></h3>
+        <p>把你上傳的資料切成段落、向量化，存進 FAISS 索引。對話時自動檢索最相關的段落注入提示，讓角色「記得」你的背景與過往。</p>
+        <div class="eq">使用 <b>EmbeddingGemma-2</b> 多語言模型，中文語意檢索精準</div>
+      </div>
+      <div class="concept c-lora">
+        <div class="ico">✨</div>
+        <h3>LoRA <span class="tag">靈魂</span></h3>
+        <p>用角色的聊天紀錄微調基底模型，只訓練少量參數（LoRA adapter），讓 AI 學會那個人的語氣、用詞與說話習慣，不影響其他角色。</p>
+        <div class="eq">基底固定 <b>Qwen2.5-1.5B-Instruct</b>，每個角色Independent adapter</div>
+      </div>
+      <div class="concept c-tone">
+        <div class="ico">🎯</div>
+        <h3>語氣分析 <span class="tag">情緒</span></h3>
+        <p>同一個問題，不同的文字排列組會有完全不同的語氣。系統即時辨識輸入的情緒，讓回應更貼合情境。</p>
+        <div class="eq">活潑親暱 · 冷淡直白 · 煩躁不耐 · 熱情興奮</div>
+      </div>
+      <div class="concept c-news">
+        <div class="ico">📌</div>
+        <h3>近期事件 <span class="tag">當下狀態</span></h3>
+        <p>除了固定設定，還能輸入「近期事件」，每輪對話都會注入提示，讓角色知道「最近 happening 的事」。</p>
+        <div class="eq">例如：「星野剛搬了新家；上週還在加班」</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 使用流程 ============ -->
+<section id="flow" style="background:#eef2ff66">
+  <div class="wrap">
+    <div class="center">
+      <span class="eyebrow">使用流程</span>
+      <h2 class="sec-title">六步建立一個角色</h2>
+      <p class="sec-sub">從建立角色到對話，全程圖形化操作，不需要自己寫訓練程式。</p>
+    </div>
+    <div class="flow">
+      <div class="step"><div class="n">1</div><div class="ico">👤</div>
+        <h3>建立角色</h3><p>填個性、背景、說話風格、近期事件。</p>
+        <span class="where w-ui">UI · 角色管理</span></div>
+      <div class="step"><div class="n">2</div><div class="ico">📂</div>
+        <h3>上傳資料</h3><p>聊天紀錄（訓練用）＋背景文章（記憶用）。</p>
+        <span class="where w-ui">UI · 資料管理</span></div>
+      <div class="step"><div class="n">3</div><div class="ico">🧠</div>
+        <h3>建立 RAG 索引</h3><p>一鍵向量化，形成角色的知識庫。</p>
+        <span class="where w-ui">UI · 資料管理</span></div>
+      <div class="step"><div class="n">4</div><div class="ico">📄</div>
+        <h3>整理訓練資料</h3><p>自動解析聊天紀錄成 JSONL 訓練例。</p>
+        <span class="where w-ui">UI · 訓練與測試</span></div>
+      <div class="step"><div class="n">5</div><div class="ico">🏋️</div>
+        <h3>LoRA 訓練</h3><p>在 Colab（GPU）微調，下載 adapter 回本機。</p>
+        <span class="where w-colab">Google Colab</span></div>
+      <div class="step"><div class="n">6</div><div class="ico">💬</div>
+        <h3>對話測試</h3><p>GPT 風格聊天，檢查語氣與記憶是否符合。</p>
+        <span class="where w-chat">UI · 聊天</span></div>
+    </div>
+    <p class="flow-note">💡 <b>循环迭代</b>：新增資料 → 重建索引 → 重新整理訓練資料 → 重訓，角色會越來越像本人。</p>
+  </div>
+</section>
+
+<!-- ============ 功能總覽 ============ -->
+<section id="features">
+  <div class="wrap">
+    <div class="center">
+      <span class="eyebrow">功能總覽</span>
+      <h2 class="sec-title">五個分頁，一手包辦</h2>
+      <p class="sec-sub">所有操作都在 Gradio 網頁介完成，直覺好上手。</p>
+    </div>
+    <div class="feat-grid">
+      <div class="feat f-chat"><div class="ico">💬</div><h3>聊天</h3>
+        <p>GPT 風格對話介面，與角色即時互動。</p>
+        <ul><li>角色頭像卡片</li><li>RAG 來源展示</li><li>語氣 / 模式即時顯示</li></ul></div>
+      <div class="feat f-role"><div class="ico">👤</div><h3>角色管理</h3>
+        <p>建立、編輯、刪除、切換角色。</p>
+        <ul><li>個性 / 背景 / 風格</li><li>近期事件注入</li><li>多角色獨立管理</li></ul></div>
+      <div class="feat f-data"><div class="ico">📂</div><h3>資料管理</h3>
+        <p>上傳資料、建立 RAG 索引。</p>
+        <ul><li>支援 .txt/.md/.log/.csv</li><li>一鍵建索引</li><li>分段預覽</li></ul></div>
+      <div class="feat f-train"><div class="ico">🏋️</div><h3>訓練與測試</h3>
+        <p>整理訓練資料、LoRA 微調。</p>
+        <ul><li>自動解析 JSONL</li><li>Dry-run 檢查</li><li>Adapter 狀態</li></ul></div>
+      <div class="feat f-tone"><div class="ico">🎭</div><h3>語氣與測試</h3>
+        <p>比較同一意圖的不同語氣回應。</p>
+        <ul><li>4 種語氣變體</li><li>逐一偵測</li><li>回應比對</li></ul></div>
+      <div class="feat f-more"><div class="ico">⚙️</div><h3>更多細節</h3>
+        <p>進度條、狀態回饋、動作記錄。</p>
+        <ul><li>建索引進度顯示</li><li>✅/❌ 狀態提示</li><li>每步寫入 execution_log</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 新增功能 ============ -->
+<section id="newfeat">
+  <div class="wrap">
+    <div class="center">
+      <span class="eyebrow">本次新增</span>
+      <h2 class="sec-title">讓它更好用的四件事</h2>
+      <p class="sec-sub">對話不再遺失、社群資料直接用、訓練資料可挑、整站能跑在 Colab。</p>
+    </div>
+    <div class="tips-grid">
+      <div class="tip"><h4>💾 對話持久化</h4><ul>
+        <li>對話自動存到 <b>data/chat_history/</b>。</li>
+        <li>重啟、切角色、清除後<b>仍保留</b>。</li>
+        <li>Colab 重啟要保留請掛 Drive。</li>
+      </ul></div>
+      <div class="tip t-pink"><h4>📱 社群軟體格式解析</h4><ul>
+        <li>支援 <b>LINE txt / Messenger JSON</b> 匯出。</li>
+        <li>上傳時選「來源格式」自動清時間戳/系統訊息。</li>
+        <li>正規化成「說話者:內容」，RAG 與訓練直接用。</li>
+      </ul></div>
+      <div class="tip t-teal"><h4>✅ 訓練資料選擇性剔除</h4><ul>
+        <li>整理後列成<b>勾選清單</b>。</li>
+        <li>取消勾選＝剔除，只保留好例子。</li>
+        <li>讓 LoRA 只學高品質對話。</li>
+      </ul></div>
+      <div class="tip t-amber"><h4>☁️ 完全在 Colab 運行</h4><ul>
+        <li>整站（RAG+UI+訓練）跑在 Colab。</li>
+        <li><b>share=True</b> 產生 public URL。</li>
+        <li>不需要本機。</li>
+      </ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 介面實拍 ============ -->
+<section id="gallery" style="background:#eef2ff44">
+  <div class="wrap">
+    <div class="center">
+      <span class="eyebrow">介面實拍</span>
+      <h2 class="sec-title">五個分頁，實際長這樣</h2>
+      <p class="sec-sub">不是示意圖，是執行中的真實畫面（深色主題）。</p>
+    </div>
+    <div class="shot-grid">
+      <div class="shot wide">
+        <div class="bar"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="u">💬 聊天 · GPT 風格</span></div>
+        <img src="docs/screenshots/01_chat.png" alt="聊天介面實拍" loading="lazy">
+        <div class="cap"><b>💬 聊天</b> — 角色頭像卡片 + 訊息泡泡 + RAG 來源展示，像和本人對話。</div>
+      </div>
+      <div class="shot">
+        <div class="bar"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="u">👤 角色管理</span></div>
+        <img src="docs/screenshots/02_role.png" alt="角色管理實拍" loading="lazy">
+        <div class="cap"><b>👤 角色管理</b> — 建立/編輯/刪除角色，設定個性、背景、風格、近期事件。</div>
+      </div>
+      <div class="shot">
+        <div class="bar"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="u">📂 資料管理</span></div>
+        <img src="docs/screenshots/03_data.png" alt="資料管理實拍" loading="lazy">
+        <div class="cap"><b>📂 資料管理</b> — 拖放上傳文字檔、一鍵建立 RAG 索引、預覽分段。</div>
+      </div>
+      <div class="shot">
+        <div class="bar"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="u">🏋️ 訓練與測試</span></div>
+        <img src="docs/screenshots/04_train.png" alt="訓練與測試實拍" loading="lazy">
+        <div class="cap"><b>🏋️ 訓練與測試</b> — 整理訓練資料、dry-run 檢查、LoRA adapter 狀態。</div>
+      </div>
+      <div class="shot">
+        <div class="bar"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="u">🎭 語氣與測試</span></div>
+        <img src="docs/screenshots/05_tone.png" alt="語氣與測試實拍" loading="lazy">
+        <div class="cap"><b>🎭 語氣與測試</b> — 四種語氣變體逐一偵測與回應比對。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 聊天介面展示 ============ -->
+<section id="chatdemo" style="background:#fdf2f844">
+  <div class="wrap">
+    <div class="center">
+      <span class="eyebrow">聊天介面</span>
+      <h2 class="sec-title">像和本人聊天一樣</h2>
+      <p class="sec-sub">GPT 風格介面：頭像卡片、訊息泡泡、RAG 來源，一切透明可見。</p>
+    </div>
+    <div class="mock-wrap">
+      <div class="mock">
+        <div class="mock-bar">
+          <span class="dot" style="background:#ef4444"></span>
+          <span class="dot" style="background:#f59e0b"></span>
+          <span class="dot" style="background:#22c55e"></span>
+          <span class="url">127.0.0.1:7860 · 💬 聊天</span>
+        </div>
+        <div class="mock-body">
+          <div class="char-card">
+            <div class="av">星</div>
+            <div><div class="nm">星野</div>
+              <div class="meta">個性：活潑、愛開玩笑 · 風格：口語、親切、愛用問句</div></div>
+          </div>
+          <div class="msg user"><div class="bubble">你最近在忙甚麼啊？</div></div>
+          <div class="msg bot"><div class="bubble">最近在研究那個 AI 角色平台啦～想讓自己更記得住東西，哈哈 🎭</div></div>
+          <div class="rag-src">
+            <div class="hd">🔎 RAG 檢索來源</div>
+            <div class="item"><b>[doc_0002]</b> 背景設定.txt · <span class="score">0.63</span></div>
+            <div class="item" style="color:var(--faint)">「她最近在研究可個人化訓練的 AI 角色模擬平台…」</div>
+          </div>
+          <div class="mock-input">
+            <div class="field">輸入訊息，按 Enter 或點送出…</div>
+            <div class="send">送出</div>
+          </div>
+        </div>
+      </div>
+      <div class="mock-side">
+        <h3>每則回覆都透明</h3>
+        <p>不只能對話，還看得到 AI 背後用了甚麼資料、判斷了甚麼語氣。</p>
+        <div class="point"><span class="pi">🪪</span><div><b>角色頭像卡片</b><span>個性、風格、近期事件一目了然</span></div></div>
+        <div class="point"><span class="pi">🔎</span><div><b>RAG 來源展示</b><span>顯示命中的 doc_id、來源檔、相似度分數</span></div></div>
+        <div class="point"><span class="pi">🎯</span><div><b>語氣 / 模式顯示</b><span>即時告訴你偵測到的語氣與使用的是模型或模板</span></div></div>
+        <div class="point"><span class="pi">🔄</span><div><b>切換角色自動載入對話</b><span>每個角色的對話紀錄獨立保存</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 語氣分析 ============ -->
+<section id="tone">
+  <div class="wrap">
+    <div class="center">
+      <span class="eyebrow">語氣分析</span>
+      <h2 class="sec-title">同一句話，四種語氣</h2>
+      <p class="sec-sub">「問吃飯」這個意圖，用不同的文字排列組會有完全不同的情緒。系統即時辨識。</p>
+    </div>
+    <div class="tone-grid">
+      <div class="tone t-warm"><div class="quote">「你吃飯了嗎~? 給你看看我今天吃了什麼」</div>
+        <span class="lab">💗 活潑親暱</span><div class="desc">語氣詞多、带生活感，热情想分享。</div></div>
+      <div class="tone t-neutral"><div class="quote">「吃了嗎?」</div>
+        <span class="lab">😐 中性</span><div class="desc">普通詢問，沒有明顯情緒色彩。</div></div>
+      <div class="tone t-cold"><div class="quote">「吃?」</div>
+        <span class="lab">🧊 冷淡直白</span><div class="desc">字數少、几乎沒有感情語調。</div></div>
+      <div class="tone t-angry"><div class="quote">「吃沒? 有吃就滾 沒吃就滾去吃?」</div>
+        <span class="lab">🔥 煩躁不耐</span><div class="desc">貶抑、带戲謔或命令意味。</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 使用技巧 ============ -->
+<section id="tips">
+  <div class="wrap">
+    <div class="center">
+      <span class="eyebrow">使用技巧</span>
+      <h2 class="sec-title">讓角色更像本人的撇步</h2>
+      <p class="sec-sub">實際用過一輪後整理的技巧，幫你少走冤枉路。</p>
+    </div>
+    <div class="tips-grid">
+      <div class="tip"><h4>👤 角色設定</h4><ul>
+        <li><b>個性/風格要具體</b>：別只寫「活潑」，寫「愛用 ~、啦、喔，愛開玩笑」。</li>
+        <li><b>近期事件常更新</b>：角色才像「活在現在」，對話才有意義。</li>
+      </ul></div>
+      <div class="tip t-pink"><h4>💬 聊天紀錄（訓練用）</h4><ul>
+        <li>格式固定 <b>說話者:內容</b>，每行一則。</li>
+        <li><b>量越多越好</b>（幾十輪起跳），LoRA 才學得到語氣。</li>
+        <li>先清掉時間戳/系統訊息/貼圖，只留純對話。</li>
+      </ul></div>
+      <div class="tip t-teal"><h4>🧠 RAG 記憶</h4><ul>
+        <li>背景文章<b>越長越細</b>越好，角色記憶越準。</li>
+        <li>建索引後用「預覽分段」確認切塊正確。</li>
+        <li><b>換 embedding 模型記得重建索引</b>（維度不同會不相容）。</li>
+      </ul></div>
+      <div class="tip t-amber"><h4>🏋️ 對話與訓練</h4><ul>
+        <li>先用<b>模板模式</b>快速測人設，滿意再勾「載入模型」。</li>
+        <li>展開「RAG 來源」檢查記憶有沒有叫對資料。</li>
+        <li>訓練用 Colab；訓完用「語氣與測試」比對四種語氣確認效果。</li>
+      </ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 快速開始 ============ -->
+<section id="quickstart" style="background:#0f172a0d">
+  <div class="wrap">
+    <div class="center">
+      <span class="eyebrow">快速開始</span>
+      <h2 class="sec-title">三行命令跑起來</h2>
+    </div>
+    <div class="qs">
+      <h3>🚀 啟動平台</h3>
+      <p class="sub">在專案資料夾執行（首次會自動下載模型）。</p>
+      <div class="code">
+        <span class="p">$</span> cd <span class="y">C:\Users\chiuring\Documents\im_project\im_project\command\digit_person</span><br>
+        <span class="p">$</span> uv run --python 3.11 <span class="g">python</span> app.py<br>
+        <span class="c"># 瀏覽器自動開啟 http://127.0.0.1:7860</span>
+      </div>
+      <div class="steprow"><span class="sn">1</span><span class="st"><b>建角色</b> — 角色管理分頁，填個性 / 背景 / 風格 → 建立</span></div>
+      <div class="steprow"><span class="sn">2</span><span class="st"><b>上傳資料</b> — 資料管理分頁，選檔案 → 上傳 → 建 RAG 索引</span></div>
+      <div class="steprow"><span class="sn">3</span><span class="st"><b>對話</b> — 聊天分頁，選角色 → 輸入訊息 → 送出</span></div>
+      <div class="code" style="margin-top:20px">
+        <span class="c"># 進階：一行建立示例角色「星野」立即試用</span><br>
+        <span class="p">$</span> uv run --python 3.11 <span class="g">python</span> make_sample.py
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Colab 部屬 ============ -->
+<section id="colab" style="background:#0f172a0d">
+  <div class="wrap">
+    <div class="center">
+      <span class="eyebrow">Colab 部屬</span>
+      <h2 class="sec-title">整站跑在 Colab</h2>
+      <p class="sec-sub">用 digit_person_colab.ipynb，裝依賴→上傳專案→建索引→訓練→啟動 UI（public URL）。</p>
+    </div>
+    <div class="qs">
+      <h3>☁️ 部屬步驟</h3>
+      <p class="sub">對應 notebook 的 cell 順序。</p>
+      <div class="steprow"><span class="sn">1</span><span class="st"><b>切 GPU</b> — Runtime → Change runtime type → T4 GPU</span></div>
+      <div class="steprow"><span class="sn">2</span><span class="st"><b>裝依賴</b> — 含 torchvision（EmbeddingGemma-2 需要）</span></div>
+      <div class="steprow"><span class="sn">3</span><span class="st"><b>上傳專案</b> — digit_person.zip 解壓到 /content/digit_person（或掛 Drive）</span></div>
+      <div class="steprow"><span class="sn">4</span><span class="st"><b>建 RAG 索引</b> — 改 CHAR 為角色鍵名</span></div>
+      <div class="steprow"><span class="sn">5</span><span class="st"><b>（可選）LoRA 訓練</b> — T4 上约 10–30 分钟</span></div>
+      <div class="steprow"><span class="sn">6</span><span class="st"><b>啟動 UI</b> — share=True 產生 public URL</span></div>
+      <div class="code" style="margin-top:18px">
+        <span class="c"># 模型持久緩存到 Drive（避免 session 重啟重下 3GB）</span><br>
+        <span class="p">import</span> os<br>
+        <span class="p">from</span> google.colab <span class="p">import</span> drive<br>
+        drive.mount(<span class="y">'/content/drive'</span>)<br>
+        os.environ[<span class="y">"HF_HOME"</span>] = <span class="y">"/content/drive/MyDrive/hf_cache"</span>
+      </div>
+    </div>
+    <div class="tips-grid" style="margin-top:26px">
+      <div class="tip"><h4>🤖 LoRA 用哪個模型</h4><ul>
+        <li>對话基底：<b>Qwen/Qwen2.5-1.5B-Instruct</b>（固定）。</li>
+        <li>LoRA 只訓 adapter（r=8, alpha=16），不動基底。</li>
+        <li>1.5B 在 T4 上可訓练；全参數不行。</li>
+      </ul></div>
+      <div class="tip t-teal"><h4>🔌 模型怎麼接到 Colab</h4><ul>
+        <li><b>自動</b>：from_pretrained 首次自動从 HF 下載（~3GB）。</li>
+        <li><b>持久</b>：HF_HOME 指到 Drive，重啟不重下。</li>
+        <li>RAG 向量用 <b>EmbeddingGemma-2</b>（另一模型）。</li>
+      </ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 技術棧 ============ -->
+<section id="tech">
+  <div class="wrap">
+    <div class="center">
+      <span class="eyebrow">技術棧</span>
+      <h2 class="sec-title">站在這些肩膀上</h2>
+    </div>
+    <div class="tech-grid">
+      <div class="tech"><div class="ti">🤖</div><div class="tn">Qwen2.5-1.5B</div><div class="td">基底語言模型</div></div>
+      <div class="tech"><div class="ti">🧠</div><div class="tn">EmbeddingGemma-2</div><div class="td">多語言 RAG 向量</div></div>
+      <div class="tech"><div class="ti">🗄️</div><div class="tn">FAISS</div><div class="td">向量檢索索引</div></div>
+      <div class="tech"><div class="ti">🎛️</div><div class="tn">PEFT LoRA</div><div class="td">parameter-efficient 微調</div></div>
+      <div class="tech"><div class="ti">🎨</div><div class="tn">Gradio</div><div class="td">網頁操作介面</div></div>
+      <div class="tech"><div class="ti">🔥</div><div class="tn">PyTorch</div><div class="td">深層學習框架</div></div>
+      <div class="tech"><div class="ti">☁️</div><div class="tn">Google Colab</div><div class="td">GPU 訓練環境</div></div>
+      <div class="tech"><div class="ti">🤗</div><div class="tn">Hugging Face</div><div class="td">模型下載_hub</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="wrap">
+    <div>
+      <div class="brand">🎭 digit_person · 角色模擬平台</div>
+      <div style="font-size:13px;margin-top:6px">RAG 記憶 × LoRA 靈魂 × 語氣分析</div>
+    </div>
+    <div class="links">
+      <a href="docs/3分鐘說明.md">3 分鐘說明</a>
+      <a href="docs/使用說明.md">使用說明</a>
+      <a href="docs/colab_使用說明.md">Colab 訓練</a>
+      <a href="docs/execution_log/">執行記錄</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
